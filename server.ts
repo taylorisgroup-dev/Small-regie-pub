@@ -28,8 +28,10 @@ const upload = multer({ storage });
 
 app.use("/uploads", express.static(uploadDir));
 
-// In-memory store for the configuration
-let config = {
+// In-memory store for the configuration with disk persistence
+const configPath = path.join(process.cwd(), "config.json");
+
+const defaultConfig = {
   playlists: [
     {
       id: "default-pl",
@@ -55,6 +57,27 @@ let config = {
   weatherLocation: "Paris",
   adminPassword: "admin",
   mediaFit: "cover" as "contain" | "cover",
+};
+
+let config = { ...defaultConfig };
+
+// Load config from disk if it exists
+if (fs.existsSync(configPath)) {
+  try {
+    const fileData = fs.readFileSync(configPath, "utf-8");
+    config = { ...defaultConfig, ...JSON.parse(fileData) };
+  } catch (err) {
+    console.error("Erreur de lecture de config.json:", err);
+  }
+}
+
+// Helper to save config to disk
+const saveConfigToDisk = () => {
+  try {
+    fs.writeFileSync(configPath, JSON.stringify(config, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Erreur de sauvegarde de config.json:", err);
+  }
 };
 
 let clients: express.Response[] = [];
@@ -99,6 +122,7 @@ app.get("/api/config", (req, res) => {
 app.post("/api/config", (req, res) => {
   if (req.body && typeof req.body === 'object') {
     config = { ...config, ...req.body };
+    saveConfigToDisk();
     
     // Notify all active kiosks in real time
     clients.forEach(client => {
