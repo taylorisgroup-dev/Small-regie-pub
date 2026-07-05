@@ -1,0 +1,6 @@
+{
+  "name": "Régie Pub Connectée",
+  "description": "Une solution logicielle simple pour diffuser et gérer des images et vidéos à distance sur une borne interactive ou un écran d'affichage dynamique.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
